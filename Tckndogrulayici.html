@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T.C. Kimlik Doğrulama</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .tc-form {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 380px;
+    }
+    .tc-form h2 {
+      margin-bottom: 20px;
+      font-size: 20px;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #666;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 15px;
+      letter-spacing: 1px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .result {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+      text-align: center;
+    }
+    .result.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .result.error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+<div class="tc-form">
+  <h2>T.C. Kimlik Doğrulama</h2>
+  <form id="tcForm">
+    <div class="form-group">
+      <label for="tcNo">T.C. Kimlik Numarası</label>
+      <input type="text" id="tcNo" placeholder="11 haneli kimlik numarası" maxlength="11">
+    </div>
+
+    <button type="submit">Kimliği Doğrula</button>
+  </form>
+
+  <div id="resultMessage" class="result"></div>
+</div>
+
+<script>
+  // T.C. Kimlik Numarası Doğrulama Algoritması
+  function tcDogrula(tc) {
+    // Sadece rakamlardan oluşmalı, ilk hanesi 0 olamaz ve 11 haneli olmalı
+    if (!/^[1-9]\d{10}$/.test(tc)) return false;
+
+    const d = tc.split('').map(Number);
+
+    // 10. Hane Kontrolü
+    const tekler = d[0] + d[2] + d[4] + d[6] + d[8];
+    const ciftler = d[1] + d[3] + d[5] + d[7];
+    
+    let hane10 = ((tekler * 7) - ciftler) % 10;
+    if (hane10 < 0) hane10 += 10;
+
+    if (hane10 !== d[9]) return false;
+
+    // 11. Hane Kontrolü
+    const toplam10 = d.slice(0, 10).reduce((a, b) => a + b, 0);
+    const hane11 = toplam10 % 10;
+
+    if (hane11 !== d[10]) return false;
+
+    return true;
+  }
+
+  // Sadece rakam girişine izin verme
+  document.getElementById('tcNo').addEventListener('input', function (e) {
+    e.target.value = e.target.value.replace(/\D/g, '');
+  });
+
+  // Form Gönderim Kontrolü
+  document.getElementById('tcForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const tcNo = document.getElementById('tcNo').value;
+    const resultDiv = document.getElementById('resultMessage');
+    const isTcValid = tcDogrula(tcNo);
+
+    resultDiv.style.display = 'block';
+
+    if (!isTcValid) {
+      resultDiv.className = 'result error';
+      resultDiv.innerText = 'Geçersiz T.C. Kimlik Numarası!';
+    } else {
+      resultDiv.className = 'result success';
+      resultDiv.innerText = 'T.C. Kimlik Numarası algoritma kontrolünden geçti!';
+    }
+  });
+</script>
+
+</body>
+</html>
